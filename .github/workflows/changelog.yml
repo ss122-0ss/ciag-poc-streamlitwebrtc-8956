@@ -1,0 +1,36 @@
+name: Changelog
+# Changelog and release management inspired by Changesets.
+# https://github.com/whitphx/scriv-release
+#
+# 1. Pushes to `main` that include a changelog fragment under
+#    `changelog.d/` open (or update) a "Changelog Preview" PR.
+# 2. Merging that preview PR removes the fragments and triggers a
+#    release: the action infers the bump level from the previous
+#    revision's fragments and pushes a tag.
+
+on:
+  push:
+    branches:
+      - main
+
+permissions: {}
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Run scriv-release
+        uses: whitphx/scriv-release@591fbdc73d28e1fc559c92ead1e227f7aa05b2fa # v0.7.0
+        with:
+          client-id: ${{ vars.MY_CHANGESETS_APP_CLIENT_ID }}
+          app-private-key: ${{ secrets.MY_CHANGESETS_APP_PRIVATE_KEY }}
+          preview-branch: scriv-preview
